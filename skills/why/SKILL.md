@@ -7,9 +7,9 @@ description: "Use for 'why does X work this way', 'why we picked Y', design rati
 
 Investigate the motivation and intent behind code. The companion `how` skill answers what the code does and how it works. `why` answers what forces led to its shape.
 
-Read `~/.codex/pstack/config.md` before spawning. Use the named model route when model and reasoning selection are supported; otherwise inherit the session runtime. Tell investigators and the synthesizer the task is read-only. Tool availability and permissions come from the runtime, not an invented read-only or agent-mode parameter.
+Tell investigators and the synthesizer the task is read-only. Tool availability and permissions come from the runtime, not an invented read-only or agent-mode parameter.
 
-For a model override, spawn a fresh child with minimal task-local context (`fork_turns: "none"` where supported). Full-history forks inherit model and effort.
+Follow the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing) for every child.
 
 ## Operating Posture
 

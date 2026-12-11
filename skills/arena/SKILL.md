@@ -7,7 +7,7 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 
 Fan out N parallel attempts at the same task. Read every candidate end to end. Pick the strongest as the base. Graft the best ideas from the others into it. Verify the synthesized result.
 
-For a model override, spawn a fresh child with minimal task-local context (`fork_turns: "none"` where supported). Full-history forks inherit model and effort.
+Follow the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing) for every child.
 
 ## Start
 
@@ -19,7 +19,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from model route `arena runners` in `~/.codex/pstack/config.md`. Use one child per entry, bounded by available slots. Without a route, inherit the session runtime. Pass verified model and reasoning fields only when the active collaboration schema supports them. Use independent contexts when the runtime is inherited. Same model N times is appropriate when generation matters more than diverse judgment.
+3. Pick the runners from model route `arena runners` in `~/.codex/pstack/config.md`. Use one independent child per entry, bounded by available slots. Keep each configured reasoning effort; do not deduplicate seats by model.
 4. Assign output paths. Each candidate writes to its own location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -30,7 +30,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, choose one entry from model route `arena cross-judge pool`, preferring a different available Codex model from the parent. Spawn one fresh judge and tell it the task is read-only. It sees the rubric and candidates by path label, scores each criterion, and recommends a base with rationale. Run it alongside the parent's reading in Phase D. Never start judging while candidates are writing.
+After all Phase B candidates complete, choose one entry from model route `arena cross-judge pool`, preferring the first effort that differs from the parent’s. Spawn one fresh judge and tell it the task is read-only. It sees the rubric and candidates by path label, scores each criterion, and recommends a base with rationale. Run it alongside the parent's reading in Phase D. Never start judging while candidates are writing.
 
 ## Phase D: Pick a base
 

@@ -25,7 +25,7 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Use the **recall** skill to survey recent Codex tasks and memory inside the active workspace for recurring patterns. Default to the last 2-4 weeks. For a large history set, run collaboration agents over disjoint slices. Never scan unrelated workspaces. Each reviewer returns a short structured list with task or memory evidence pointers. Default signals worth hunting:
+Use the **recall** skill to survey recent Codex tasks and memory inside the active workspace for recurring patterns. Default to the last 2-4 weeks. For a large history set, use model route `swarm workers` over disjoint slices under the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing). Never scan unrelated workspaces. Each reviewer returns a short structured list with task or memory evidence pointers. Default signals worth hunting:
 
 - Response preferences (length, tone, format, "dumb it down" corrections)
 - Delegation habits (subagents, models, specialized workflows, parallelism)

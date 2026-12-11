@@ -21,7 +21,7 @@ Create one task store outside writer scopes:
 - The coordinator frames work, writes briefs, drains completions, owns user reports, and makes judgment calls. It does not write application code.
 - A sub-coordinator owns one track only when the parent can no longer drain that track efficiently.
 - Workers and verifiers are bounded Codex collaboration agents. Give each writer an isolated worktree or branch. Keep the durable store outside writer scope.
-- Use configured model routes only when the active collaboration schema exposes model and reasoning controls. Otherwise inherit the session runtime.
+- Follow the [Astra 6.3 routing rules](../../setup-pstack/SKILL.md#routing) for every worker.
 
 ## Brief contract
 

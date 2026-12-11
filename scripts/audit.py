@@ -26,23 +26,10 @@ FORBIDDEN = {
     "Cursor dashboard": "Cursor dashboard runtime",
 }
 AUDITED_SUFFIXES = {".md", ".ts", ".js", ".mjs", ".json", ".sh"}
-MODEL_EFFORTS = {
-    "gpt-6.2-sol": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-6.2-astra": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-6.2-terra": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-6.1-sol": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-6-astra": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-6-sol": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-6-luna": {"low", "medium", "high", "xhigh", "max"},
-    "gpt-5.6-sol": {"low", "medium", "high", "xhigh", "max", "ultra"},
-    "gpt-5.6-luna": {"low", "medium", "high", "xhigh", "max"},
-    "gpt-5.5": {"low", "medium", "high", "xhigh"},
-}
-DEFAULT_MODEL_SLUGS = {"gpt-6.2-sol", "gpt-6.2-astra", "gpt-6-luna"}
-INHERITED_ROUTES = {"inherit-parent", "auto"}
+MODEL = "gpt-6.3-astra"
 FOREIGN_MODELS = re.compile(r"\b(?:claude-[a-z0-9.-]+|grok-[a-z0-9.-]+|fable-[a-z0-9.-]+)\b", re.I)
 MODEL_ROUTE_REFERENCE = re.compile(r"model route `([^`]+)`")
-MODEL_ROUTE_VALUE = re.compile(r"([a-z0-9][a-z0-9.-]*)@(low|medium|high|xhigh|max|ultra)")
+MODEL_ROUTE_VALUE = re.compile(rf"({re.escape(MODEL)})@(low|medium|high|xhigh|max|ultra|persistent)")
 PANEL_ROUTE_COUNT_SETTINGS = {
     "arena runners": "default arena candidates",
     "architect runners": "default arena candidates",
@@ -54,7 +41,7 @@ def parse_args():
     parser = ArgumentParser()
     parser.add_argument("--skills-root", type=Path, default=REPO_ROOT / "skills")
     parser.add_argument("--config", type=Path, default=REPO_ROOT / "config.example.md")
-    parser.add_argument("--allowed-model", action="append", default=[])
+    parser.add_argument("--allowed-model", choices=[MODEL], help="Require an exact match with the pinned model")
     return parser.parse_args()
 
 
@@ -75,32 +62,23 @@ def frontmatter(text: str) -> tuple[dict[str, str], str]:
     return fields, text[end + 5 :]
 
 
-def model_routes(config_path: Path, allowed_models: set[str]) -> tuple[dict[str, list[tuple[str, str]]], list[str]]:
+def model_routes(config_path: Path) -> tuple[dict[str, list[tuple[str, str]]], list[str]]:
     errors: list[str] = []
     routes: dict[str, list[tuple[str, str]]] = {}
     if not config_path.is_file():
         return routes, [f"{config_path}: missing config"]
 
     text = config_path.read_text()
-    recommendation_match = re.search(r"(?m)^- recommendation: ([^ ]+) for ", text)
-    if not recommendation_match:
-        errors.append(f"{config_path}: missing parent-task recommendation")
-    else:
-        recommendation = recommendation_match.group(1)
-        value_match = MODEL_ROUTE_VALUE.fullmatch(recommendation)
-        if recommendation in INHERITED_ROUTES:
-            pass
-        elif not value_match:
-            errors.append(f"{config_path}: invalid parent-task recommendation: {recommendation}")
-        elif value_match.group(1) not in allowed_models:
-            errors.append(f"{config_path}: unavailable parent-task model: {value_match.group(1)}")
-        elif value_match.group(2) not in MODEL_EFFORTS.get(value_match.group(1), set()):
-            errors.append(f"{config_path}: unsupported parent-task effort: {recommendation}")
+    recommendations = re.findall(r"(?m)^- recommendation: (.+?) for ", text)
+    if len(recommendations) != 1:
+        errors.append(f"{config_path}: expected exactly one parent-task recommendation")
+    elif not MODEL_ROUTE_VALUE.fullmatch(recommendations[0]):
+        errors.append(f"{config_path}: expected {MODEL}@effort for parent task, got {recommendations[0]}")
 
     marker = "## Model routes\n"
     start = text.find(marker)
-    if start < 0:
-        return routes, [f"{config_path}: missing '## Model routes' section"]
+    if text.count(marker) != 1:
+        return routes, [f"{config_path}: expected exactly one '## Model routes' section"]
     section_start = start + len(marker)
     section_end = text.find("\n## ", section_start)
     section = text[section_start : section_end if section_end >= 0 else len(text)]
@@ -119,19 +97,11 @@ def model_routes(config_path: Path, allowed_models: set[str]) -> tuple[dict[str,
 
         parsed_values: list[tuple[str, str]] = []
         for raw_value in raw_values.split(", "):
-            if raw_value in INHERITED_ROUTES:
-                parsed_values.append((raw_value, ""))
-                continue
             value_match = MODEL_ROUTE_VALUE.fullmatch(raw_value)
             if not value_match:
-                errors.append(f"{config_path}: invalid route value for {role}: {raw_value}")
+                errors.append(f"{config_path}: expected {MODEL}@effort for {role}, got {raw_value}")
                 continue
-            model, effort = value_match.groups()
-            if model not in allowed_models:
-                errors.append(f"{config_path}: unavailable model for {role}: {model}")
-            if effort not in MODEL_EFFORTS.get(model, set()):
-                errors.append(f"{config_path}: unsupported reasoning effort for {role}: {effort}")
-            parsed_values.append((model, effort))
+            parsed_values.append(value_match.groups())
         routes[role] = parsed_values
 
     for role, count_setting in PANEL_ROUTE_COUNT_SETTINGS.items():
@@ -211,7 +181,7 @@ def main() -> int:
                 if (relative_target.startswith(("./", "../")) or relative_target.endswith((".md", ".sh", ".mjs", ".ts"))) and not (path.parent / relative_target).exists():
                     errors.append(f"{path}: missing Markdown target {target}")
 
-            for match in re.finditer(r"(?:references|playbooks)/[A-Za-z0-9_.\-/]+", contents):
+            for match in re.finditer(r"(?<!/)(?:references|playbooks)/[A-Za-z0-9_.\-/]+", contents):
                 relative = match.group(0).rstrip(".,:;)")
                 if not (folder / relative).exists():
                     errors.append(f"{path}: missing referenced path {relative}")
@@ -221,10 +191,7 @@ def main() -> int:
     if example and example.group(1).strip() != (REPO_ROOT / "config.example.md").read_text().strip():
         errors.append("setup-pstack: configuration example differs from config.example.md")
 
-    allowed_models = set(args.allowed_model) or DEFAULT_MODEL_SLUGS
-    for model in sorted(allowed_models - MODEL_EFFORTS.keys()):
-        errors.append(f"unverified Codex model allowlist entry: {model}")
-    routes, route_errors = model_routes(args.config, allowed_models)
+    routes, route_errors = model_routes(args.config)
     errors.extend(route_errors)
     route_names = set(routes)
     for role in sorted(route_references - route_names):

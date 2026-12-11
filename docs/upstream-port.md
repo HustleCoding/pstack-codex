@@ -1,5 +1,14 @@
 # Upstream port record
 
+## December 11, 2026: upstream 0.15.51
+
+Reviewed [five pstack commits since 0.15.46](https://github.com/cursor/plugins/compare/0b46ec399d55f2829e88822998f53b84944837d3...69cc6836c79e0fe9ec02748f638d76b2caf0f554). The pstack tree at the reviewed repository head matches `aa9d1df`.
+
+- `2dd5c0c`, `9e278fe`: ported Reframe, including competing interpretations and checked terminology.
+- `4d5593e`, `eb55343`: included the Lean 4 extractor, renderer, fixtures and tests, plus the revised Statechart guide. Retained the Codex package name, local TLC setup and macOS symlink test.
+- `aa9d1df`: ported No Prose, help, recipes and evaluation controls. Use scoped Codex evidence, respect audit-only requests, and match reasoning effort across experimental arms. Cursor plugin metadata stays upstream.
+- Codex adaptation: pin `gpt-6.3-astra` throughout setup, playbooks and review panels. The live collaboration schema on December 11 supports low, medium, high, xhigh, max, ultra and persistent. Balanced uses the first five. Blinded judges use fresh contexts, not a second provider.
+
 ## November 22, 2026: upstream 0.15.46
 
 Updated the Codex port from 0.15.25 to the [0.15.46 snapshot](https://github.com/cursor/plugins/commit/0b46ec399d55f2829e88822998f53b84944837d3).

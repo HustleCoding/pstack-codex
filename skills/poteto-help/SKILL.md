@@ -11,17 +11,17 @@ Answer the question, give a ready-to-send prompt, and link the skill that suppor
 
 Install from [pstack-codex](https://github.com/HustleCoding/pstack-codex) with `./scripts/install.sh`. The installer backs up same-named skills and preserves unrelated skills. Start a new Codex task to load the refreshed catalog.
 
-Run **setup-pstack** to choose verified Codex models, reasoning efforts, and bounded fan-out. It writes `~/.codex/pstack/config.md`. Existing settings remain intentional until the user asks to change them. A missing file means children inherit the session unless a workflow supplies a verified route.
+Run **setup-pstack** to configure Astra 6.3 reasoning efforts and bounded fan-out. It writes `~/.codex/pstack/config.md`. Follow its [routing rules](../setup-pstack/SKILL.md#routing) even if configuration is missing or outdated.
 
-If the configuration is missing and the question concerns setup, cost, or which models will run, offer setup now or later at most once per chat. For onboarding, offer to review the current model and budget choices even when the file exists: a fresh installer seeds defaults, so file existence does not prove the user chose those settings. The once-per-chat limit covers both offers. Answer the original question either way. If the user has already asked to configure it, proceed within that request. If they defer, explain inheritance and any verified workflow defaults. Do not replace an existing configuration merely because upstream defaults changed.
+If the configuration is missing and the question concerns setup, cost, or which models will run, offer setup now or later at most once per chat. For onboarding, offer to review the current model and budget choices even when the file exists: a fresh installer seeds defaults, so file existence does not prove the user chose those settings. The once-per-chat limit covers both offers. Answer the original question either way. If the user has already asked to configure it, proceed within that request. If they defer, explain Astra-only routing and the role defaults. Do not replace an existing configuration merely because upstream defaults changed.
 
-Suggested prompt. "Use setup-pstack. Configure balanced Codex-only routes and explain the model choices."
+Suggested prompt. "Use setup-pstack. Configure balanced Astra 6.3 routes and explain the reasoning efforts."
 
 Use **poteto-mode** with a concrete goal and a check that can pass or fail. Invoke it at the start of each new task. For a persistent project preference, the user can ask to add a scoped instruction to AGENTS.md. Do not assume a Custom Mode is available.
 
 Suggested prompt. "Use poteto-mode. Diagnose this bug, prove the cause, fix it, and verify the user-visible result."
 
-The parent model is chosen in Codex's model picker. A route cannot change the active parent's model. Child overrides require a compatible collaboration schema and a fresh child with minimal task-local context; full-history forks inherit. When overrides are unavailable, report inheritance.
+Choose `gpt-6.3-astra` in Codex for the parent. Routes cannot switch the current chat. They vary effort on fresh Astra children, not the model.
 
 ## Help with a prompt
 
@@ -34,6 +34,7 @@ Read [references/prompting.md](references/prompting.md) before helping word a ta
 | Run rigorous work with a matching playbook | poteto-mode |
 | Check the goal and problem before work starts | in-your-own-words |
 | Rewrite a prompt around expert methods and an independent check | sharpen |
+| Name an unfamiliar problem and rewrite the request using verified terms | reframe |
 | Understand runtime flow or ownership | how |
 | Investigate design rationale or a threshold | why |
 | Explain a subsystem or change plainly | teach |
@@ -51,14 +52,15 @@ Read [references/prompting.md](references/prompting.md) before helping word a ta
 | Restate the last message plainly | bro |
 | Create or maintain real-user verification | create-verification-skill, maintain-verification-skill |
 | Create or update a formal check for a race or invariant | create-formal-verification-skill, maintain-formal-verification-skill |
-| Check a TLA+ model and draw its behavior | statechart |
+| Draw a checked TLA+ model or Lean 4 proof and show gaps | statechart |
 | Vet benchmark claims | benchmark-checklist |
 | Design a playbook for a large migration | figure-it-out |
 | Keep a reviewable decision trail | show-me-your-work |
-| Choose Codex models and budget | setup-pstack |
+| Choose Astra 6.3 efforts and budget | setup-pstack |
 | Capture personal working conventions | automate-me |
 | Propose evidence-backed skill improvements | reflect |
 | Prevent repeated agent mistakes structurally | correct |
+| Replace enforceable instructions with checks and test the rest by blinded ablation | no-prose |
 
 If a neighboring skill is absent from the table, read its frontmatter and route by its description.
 

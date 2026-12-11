@@ -9,6 +9,7 @@ A prompt grants only its stated scope. Publishing, merging, and scheduled follow
 - `/poteto-mode read <thread>. restate the underlying issue in your own words, in plain english.`
 - `/in-your-own-words <long or messy ask>`
 - `/sharpen <your task>`
+- `/reframe <what you're building, in your own words>`
 - `/poteto-mode investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `use /how to understand <subsystem>. then use /why to find out why it broke recently.`
 - `/recall my work on <topic> from last week, then read <issue>.`
@@ -36,6 +37,7 @@ A prompt grants only its stated scope. Publishing, merging, and scheduled follow
 ## Review and ship
 
 - `/interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the dismissals too.
+- `/no-prose <dir or repo>` replaces enforceable instructions with checks, then tests which remaining prose helps.
 - `/swarm check every package under <dir> against its check script. cover each package with workers bounded by the configured concurrency limit. one report.`
 - `/poteto-mode open the pr. small ordered commits, evidence in the description.`
 - `/poteto-mode babysit this pr. get it green.` For status only: `/poteto-mode check on pr <number>. anything outstanding?`

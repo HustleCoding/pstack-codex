@@ -7,9 +7,9 @@ description: "Use for \"how does X work\", code walkthroughs before changing som
 
 Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
 
-Read `~/.codex/pstack/config.md` when it exists. Pass a route's verified model and reasoning effort only when the active collaboration schema supports them. Otherwise inherit the session runtime. Missing routes also inherit. Tell every child the task is read-only; do not invent a read-only spawn option.
+Tell every child the task is read-only; do not invent a read-only spawn option.
 
-For a model override, spawn a fresh child with minimal task-local context (`fork_turns: "none"` where supported). Full-history forks inherit model and effort.
+Follow the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing) for every child.
 
 ## 1. Assess complexity
 
