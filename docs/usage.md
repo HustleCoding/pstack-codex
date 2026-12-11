@@ -16,6 +16,8 @@ For a noisy report, first ask the agent to restate the problem in plain words. S
 
 The [prompting reference](../skills/poteto-help/references/prompting.md) explains how to steer a run. The [recipes](../skills/poteto-help/references/recipes.md) cover investigation, design, implementation, review, and handoff. `Use poteto-help` returns guidance and a prompt you can send; it does not start the example task.
 
+When you cannot name the problem, try `Use reframe. Some fields save immediately and others on submit. Users lose edits.` It distinguishes possible causes, checks how real projects describe them, and rewrites the request in those terms.
+
 ## Understand and design before changing code
 
 When the cause is unclear, ask for a read-only investigation with findings, evidence, and hypotheses. `how` traces current behavior; `why` investigates the reasons behind it. `recall` can recover scoped prior context from available history. `teach` explains the mechanism and tradeoffs in plain language.
@@ -33,6 +35,8 @@ Use an existing project verification harness when available. If none exists, `cr
 Repeated manual app-driving scripts can become a small control CLI with useful help, machine-readable output, actionable errors, and dry runs for destructive operations. Seeded data and one repeatable development command make verification easier for every agent.
 
 For performance claims, run `benchmark-checklist`. It checks the limiting resource, production tuning, physical limits, correctness, alternating measurements, end-to-end impact, and whether the timed work actually ran. An unexplained or untuned comparison is inconclusive. Runtime forensics diagnoses a live process; Trace forensics maps an existing profile to source. Ask for diagnosis only when a fix is not yet wanted.
+
+Use `statechart` for a checked TLA+ behavior diagram or a Lean 4 proof tree. It shows the path to broken rules or the proof steps that rely on gaps, native code, or custom axioms.
 
 ## Give longer runs clear scope
 
@@ -52,8 +56,10 @@ PR status, merge-ready, and merged are different outcomes. "Check on PR 123" mak
 
 Add skills or checks in response to demonstrated failures. For a substantial skill change, ask for an evaluation against realistic tasks and inspect the outputs yourself. A structural skill validator checks packaging, not future agent judgment.
 
-## Control the models and cost
+Use `no-prose` to replace enforceable instructions with checks and measure whether the remaining text improves real tasks. Its blinded evaluation compares full, domain-only, and minimal instructions with matching reasoning efforts. Ask for an audit only to receive recommendations without edits or trials.
 
-The parent model is selected in Codex. The [configuration](../config.example.md) supplies compatible child routes and concurrency limits. Existing global choices survive installation. Smaller reasoning budgets and shorter panels can reduce work; inheritance uses the parent's model and is not inherently cheaper.
+## Control reasoning effort and cost
 
-`setup-pstack` can change models and reasoning budgets when requested. Balanced preserves per-role efforts; unlimited, large, medium, and small target max, xhigh, high, and medium. Unsupported efforts fall back within the same verified model at or below the target. Missing configuration or first-time onboarding is an opportunity to offer setup, not a reason to block the original question. The installer seeds defaults, so having a file does not prove you have chosen its settings.
+Select `gpt-6.3-astra` for the parent in Codex. The [configuration](../config.example.md) varies reasoning effort by role, including individual seats on a panel. A fresh context is not a different model. [Routing](../skills/setup-pstack/SKILL.md#routing) never substitutes another model.
+
+`setup-pstack` updates older routes and preserves runtime preferences. Balanced keeps per-role efforts; unlimited, large, medium, and small target max, xhigh, high, and medium respectively. The installer preserves existing settings, so check the active config after upgrading.

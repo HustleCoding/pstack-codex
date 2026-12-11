@@ -7,7 +7,7 @@ description: "Reconstruct your recent working context from your own chat history
 
 **Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**
 
-Keep it tight and on-topic. Read only what the in-scope tasks need, then stop. Heavy reading may fan out to collaboration agents. The main task keeps only their findings and the final brief.
+Keep it tight and on-topic. Read only what the in-scope tasks need, then stop. For heavy reading, use model route `swarm workers` under the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing). The main task keeps only their findings and the final brief.
 
 Your context lives in two records. Codex task history and memory hold what you did and decided. The shared record holds everything that happened around the same code under other names: user reports, fixes that shipped and got reverted, and errors still firing in production. The **why** skill searches that second record across source control and available connectors. A feature with a long bug tail keeps most of its story there, so do not reconstruct it from task history alone.
 

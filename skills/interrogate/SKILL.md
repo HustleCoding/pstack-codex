@@ -1,13 +1,13 @@
 ---
 name: interrogate
-description: "Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Multiple LLM reviewers challenge changes from independent angles."
+description: "Use for \"interrogate\", \"adversarial review\", \"panel review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Multiple LLM reviewers challenge changes from independent angles."
 ---
 
 # Interrogate
 
-Spawn one reviewer per configured model to adversarially review code changes. The adversarial signal comes from model diversity, not assigned personas. The deliverable is a synthesized verdict. Do NOT auto-apply changes.
+Use independent contexts and the configured reasoning efforts, not assigned personas. The deliverable is a synthesized verdict. Do NOT auto-apply changes.
 
-For a model override, spawn a fresh child with minimal task-local context (`fork_turns: "none"` where supported). Full-history forks inherit model and effort.
+Follow the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing) for every child.
 
 ## Step 1, Determine Scope
 
@@ -25,17 +25,17 @@ Before spawning reviewers, state the intent in one clear paragraph from the user
 
 ## Step 3, Spawn Reviewers
 
-Launch one Codex collaboration reviewer per entry in model route `interrogate reviewers`, bounded by available slots. Each receives the same prompt, evidence, and rubric and is told the task is read-only. Pass a verified model and reasoning effort only when the schema supports both; otherwise inherit. With no config use up to three independent reviewers on the session runtime. Independence comes from separate contexts when models cannot differ. Do not invent a read-only spawn parameter.
+Launch one Codex collaboration reviewer per entry in model route `interrogate reviewers`, bounded by available slots. Keep all seats even though the model is the same. Each receives the same prompt, evidence, and rubric and is told the task is read-only. Do not invent a read-only spawn parameter.
 
 Read `references/reviewer-prompt.md` and fill in the same template for every reviewer with the stated intent, the diff or file contents, the rubric from `references/rubric.md`, and the code-quality lens from `references/code-quality-review.md`.
 
 ## Step 4, Synthesize
 
-As results come back, build a unified picture. Parse every reviewer's findings. Merge findings that describe the same issue differently, and note which models raised each one. Findings two or more models raised independently are the highest signal. Read a lone model's finding, but weight it accordingly. Note disagreements. If one model flags something and another explicitly says the opposite, that is context for the verdict.
+Merge duplicate findings and attribute each to the reviewer labels and efforts that raised it. Check the evidence behind every finding, including lone reports. Note disagreements. Agreement between runs of one model is not independent confirmation of a bug.
 
 ## Step 5, Lead Judgment
 
-You are the lead reviewer, a pragmatic senior engineer, not a neutral aggregator. Read `references/lead-judgment.md` for the full framework. Put every finding in one of four buckets, with the model(s) that raised it and a one-line rationale.
+You are the lead reviewer, a pragmatic senior engineer, not a neutral aggregator. Read `references/lead-judgment.md` for the full framework. Put every finding in one of four buckets, with the reviewers that raised it and a one-line rationale.
 
 - **Act on**. Real issues affecting correctness, security, or maintainability given the actual goals. They would block a real PR.
 - **Consider**. Legitimate, but you're not sure they outweigh the cost of addressing them now. Worth the user's attention.
@@ -48,13 +48,13 @@ You are the lead reviewer, a pragmatic senior engineer, not a neutral aggregator
 > [The stated intent paragraph from Step 2]
 
 ### Reviewers
-- Reviewer [label]: [model name], [N findings] (one bullet per reviewer)
+- Reviewer [label]: [model and effort], [N findings] (one bullet per reviewer)
 
 ### Act On
-[Each: description, which models raised it, why it matters.]
+[Each: description, which reviewers raised it, why it matters.]
 
 ### Consider
-[Each: description, which models raised it, the tradeoff.]
+[Each: description, which reviewers raised it, the tradeoff.]
 
 ### Noted
 [Brief list.]
@@ -63,4 +63,4 @@ You are the lead reviewer, a pragmatic senior engineer, not a neutral aggregator
 [Each with a brief rationale.]
 
 ### Agreement Map
-[Where models agreed and diverged, and what that pattern tells us.]
+[Where reviewers agreed and diverged, and what that pattern tells us.]

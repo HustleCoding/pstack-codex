@@ -3,41 +3,41 @@
 ## Parent task
 
 - runtime: Codex
-- recommendation: gpt-6.2-sol@high for daily coding and final synthesis
+- recommendation: gpt-6.3-astra@xhigh for daily coding and final synthesis
 - boundary: pstack cannot change the active task model or reasoning effort; select them when starting the task
 
 ## Budget
 
 - profile: balanced
 - policy: balanced preserves the per-role efforts below; unlimited, large, medium, and small target max, xhigh, high, and medium respectively, using a supported effort at or below the target
-- verified: 2026-11-22 from the active Codex collaboration schema
+- verified: 2026-12-11 from the active Codex collaboration schema
 
 ## Model routes
 
-- default child: gpt-6-luna@medium
-- routine work: gpt-6.2-sol@medium
-- complex work: gpt-6.2-sol@high
-- bug-fix: gpt-6.2-sol@high
-- perf-issue: gpt-6.2-sol@high
-- hillclimb: gpt-6.2-sol@high
-- hardest tasks: gpt-6.2-astra@high
-- how explorers: gpt-6-luna@high
-- how explainer: gpt-6.2-sol@high
-- why investigators: gpt-6-luna@high
-- why synthesizer: gpt-6.2-sol@high
-- arena runners: gpt-6-luna@high, gpt-6.2-sol@high, gpt-6.2-astra@high
-- architect runners: gpt-6-luna@high, gpt-6.2-sol@high, gpt-6.2-astra@high
-- interrogate reviewers: gpt-6-luna@high, gpt-6.2-sol@high, gpt-6.2-astra@high
-- arena cross-judge pool: gpt-6.2-astra@high, gpt-6.2-sol@high, gpt-6-luna@high
-- reflect tooling: gpt-6-luna@medium
-- reflect judgment: gpt-6.2-sol@high
-- reflect divergent: gpt-6.2-astra@high
-- reflect synthesizer: gpt-6.2-sol@high
-- swarm workers: gpt-6-luna@high
+- default child: gpt-6.3-astra@medium
+- routine work: gpt-6.3-astra@medium
+- complex work: gpt-6.3-astra@xhigh
+- bug-fix: gpt-6.3-astra@high
+- perf-issue: gpt-6.3-astra@xhigh
+- hillclimb: gpt-6.3-astra@high
+- hardest tasks: gpt-6.3-astra@max
+- how explorers: gpt-6.3-astra@medium
+- how explainer: gpt-6.3-astra@high
+- why investigators: gpt-6.3-astra@medium
+- why synthesizer: gpt-6.3-astra@high
+- arena runners: gpt-6.3-astra@medium, gpt-6.3-astra@high, gpt-6.3-astra@xhigh
+- architect runners: gpt-6.3-astra@high, gpt-6.3-astra@xhigh, gpt-6.3-astra@max
+- interrogate reviewers: gpt-6.3-astra@high, gpt-6.3-astra@xhigh, gpt-6.3-astra@max
+- arena cross-judge pool: gpt-6.3-astra@max, gpt-6.3-astra@xhigh, gpt-6.3-astra@high
+- reflect tooling: gpt-6.3-astra@low
+- reflect judgment: gpt-6.3-astra@high
+- reflect divergent: gpt-6.3-astra@xhigh
+- reflect synthesizer: gpt-6.3-astra@high
+- swarm workers: gpt-6.3-astra@medium
 
 ## Runtime policy
 
-- model routing: pass a route's model and reasoning effort when the collaboration tool supports both; otherwise inherit the session runtime; use minimal task-local context for a model override
+- model routing: only gpt-6.3-astra; use a fresh child with minimal task-local context, fork_turns: "none", and the route's model and reasoning_effort. Never substitute another model. If overrides are unavailable, inherit only from a confirmed gpt-6.3-astra parent and report the actual effort. Otherwise report the unavailable route.
 - maximum parallel children: 3
 - default arena candidates: 3
 - default review panel: 3

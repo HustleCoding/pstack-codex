@@ -7,7 +7,7 @@ description: Spawn three parallel review subagents over the active transcript, s
 
 Mine the current conversation for durable learnings, then route them into skill edits.
 
-For a model override, spawn a fresh child with minimal task-local context (`fork_turns: "none"` where supported). Full-history forks inherit model and effort.
+Follow the [Astra 6.3 routing rules](../setup-pstack/SKILL.md#routing) for every child.
 
 Invoke when the user says "reflect" or "/reflect". Skip when the conversation is trivial, off-topic, or already covered by an existing skill the parent followed correctly. One-offs are not learnings.
 
@@ -25,7 +25,7 @@ Launch up to three independent Codex collaboration reviewers, bounded by availab
 | Tooling | model route `reflect tooling` | `references/tooling-reviewer.md` |
 | Divergent | model route `reflect divergent` | `references/divergent-reviewer.md` |
 
-Read `~/.codex/pstack/config.md`. Pass a verified model and reasoning effort only when the collaboration schema supports both. Otherwise inherit. Give each reviewer the transcript or labeled digest and source pointers.
+Give each reviewer the transcript or labeled digest and source pointers.
 
 ## 3. Synthesize
 

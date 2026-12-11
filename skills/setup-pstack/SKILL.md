@@ -5,7 +5,11 @@ description: Configure pstack for Codex, including delegation limits, review fan
 
 # Setup pstack for Codex
 
-Write `~/.codex/pstack/config.md`. This is an override layer for the pstack skills, not a requirement. Re-running setup replaces the file so the result stays idempotent.
+When configuring pstack, write `~/.codex/pstack/config.md`. For routing alone, read the next section without running setup.
+
+## Routing
+
+Before spawning, read `~/.codex/pstack/config.md`. Use the example below for missing routes or entries that do not specify `gpt-6.3-astra`. Use **only** `gpt-6.3-astra`. Verify the live schema, then pass `model` and `reasoning_effort` separately on a fresh child with `fork_turns: "none"` and minimal task-local context. Full-history forks inherit both fields. Only inherit when overrides are unavailable and the parent is confirmed to be `gpt-6.3-astra`; disclose the inherited effort. If neither is possible, report the unavailable route.
 
 ## 1. Inspect the runtime
 
@@ -18,15 +22,15 @@ Check the capabilities available in the current Codex session:
 - Bun when the user wants bundled PR monitoring
 - the `skill-creator` and verification skills
 
-Do not invent capabilities. In particular, Codex collaboration agents inherit the session runtime unless the active tool schema exposes model selection. When it does expose model and reasoning-effort selection, write only verified model slugs and supported effort values. Never invent either.
+Verify `gpt-6.3-astra` and its reasoning efforts against the live Codex model list. This port uses only that model. A full-history fork inherits both settings and cannot select a different effort.
 
 ## 2. Load current configuration
 
-Read `~/.codex/pstack/config.md` when it exists. Treat its values as the current choices and preserve intentional overrides unless the user asks for a reset.
+Read `~/.codex/pstack/config.md` if present. Preserve runtime preferences and compatible effort overrides. When upgrading older routes, replace other models and inheritance aliases with the explicit Astra routes below. Use the role defaults for the old stock configuration.
 
 ## 3. Choose budget and recommend settings
 
-Use a stated budget or infer it from the request. If none is stated, recommend balanced, preserving the role-specific efforts. For a budget-focused setup, offer unlimited (max), large (xhigh), medium (high), or small (medium). Apply the target to every explicit route, including panel entries, while preserving model choices. If the target is unsupported, use the highest supported effort at or below it on the same model; if none exists, report the missing choice. Inherited aliases stay inherited. Unlimited targets max, even for models that also support ultra; balanced keeps the per-role efforts. Keep intentional model overrides and list retired routes such as `how critics` and `cross-judge` before dropping them.
+Use balanced by default. Keep the role-specific efforts and distinct panel entries. For an explicit budget, apply unlimited (max), large (xhigh), medium (high), or small (medium) to child routes, including each panel seat. Use the highest supported effort at or below the requested target on the same model. Report unsupported choices. Identify retired routes such as `how critics` and `cross-judge` before dropping them.
 
 Show the proposed values and the reason for any meaningful change. Prefer the smallest useful fan-out. Three independent candidates or reviewers is the default when parallel judgment matters, bounded by the session's concurrency limit. Use one agent for narrow work and no subagent when delegation would add no independent value.
 
@@ -42,41 +46,41 @@ Use this shape, adjusted to the capabilities you verified:
 ## Parent task
 
 - runtime: Codex
-- recommendation: gpt-6.2-sol@high for daily coding and final synthesis
+- recommendation: gpt-6.3-astra@xhigh for daily coding and final synthesis
 - boundary: pstack cannot change the active task model or reasoning effort; select them when starting the task
 
 ## Budget
 
 - profile: balanced
 - policy: balanced preserves the per-role efforts below; unlimited, large, medium, and small target max, xhigh, high, and medium respectively, using a supported effort at or below the target
-- verified: 2026-11-22 from the active Codex collaboration schema
+- verified: 2026-12-11 from the active Codex collaboration schema
 
 ## Model routes
 
-- default child: gpt-6-luna@medium
-- routine work: gpt-6.2-sol@medium
-- complex work: gpt-6.2-sol@high
-- bug-fix: gpt-6.2-sol@high
-- perf-issue: gpt-6.2-sol@high
-- hillclimb: gpt-6.2-sol@high
-- hardest tasks: gpt-6.2-astra@high
-- how explorers: gpt-6-luna@high
-- how explainer: gpt-6.2-sol@high
-- why investigators: gpt-6-luna@high
-- why synthesizer: gpt-6.2-sol@high
-- arena runners: gpt-6-luna@high, gpt-6.2-sol@high, gpt-6.2-astra@high
-- architect runners: gpt-6-luna@high, gpt-6.2-sol@high, gpt-6.2-astra@high
-- interrogate reviewers: gpt-6-luna@high, gpt-6.2-sol@high, gpt-6.2-astra@high
-- arena cross-judge pool: gpt-6.2-astra@high, gpt-6.2-sol@high, gpt-6-luna@high
-- reflect tooling: gpt-6-luna@medium
-- reflect judgment: gpt-6.2-sol@high
-- reflect divergent: gpt-6.2-astra@high
-- reflect synthesizer: gpt-6.2-sol@high
-- swarm workers: gpt-6-luna@high
+- default child: gpt-6.3-astra@medium
+- routine work: gpt-6.3-astra@medium
+- complex work: gpt-6.3-astra@xhigh
+- bug-fix: gpt-6.3-astra@high
+- perf-issue: gpt-6.3-astra@xhigh
+- hillclimb: gpt-6.3-astra@high
+- hardest tasks: gpt-6.3-astra@max
+- how explorers: gpt-6.3-astra@medium
+- how explainer: gpt-6.3-astra@high
+- why investigators: gpt-6.3-astra@medium
+- why synthesizer: gpt-6.3-astra@high
+- arena runners: gpt-6.3-astra@medium, gpt-6.3-astra@high, gpt-6.3-astra@xhigh
+- architect runners: gpt-6.3-astra@high, gpt-6.3-astra@xhigh, gpt-6.3-astra@max
+- interrogate reviewers: gpt-6.3-astra@high, gpt-6.3-astra@xhigh, gpt-6.3-astra@max
+- arena cross-judge pool: gpt-6.3-astra@max, gpt-6.3-astra@xhigh, gpt-6.3-astra@high
+- reflect tooling: gpt-6.3-astra@low
+- reflect judgment: gpt-6.3-astra@high
+- reflect divergent: gpt-6.3-astra@xhigh
+- reflect synthesizer: gpt-6.3-astra@high
+- swarm workers: gpt-6.3-astra@medium
 
 ## Runtime policy
 
-- model routing: pass a route's model and reasoning effort when the collaboration tool supports both; otherwise inherit the session runtime; use minimal task-local context for a model override
+- model routing: only gpt-6.3-astra; use a fresh child with minimal task-local context, fork_turns: "none", and the route's model and reasoning_effort. Never substitute another model. If overrides are unavailable, inherit only from a confirmed gpt-6.3-astra parent and report the actual effort. Otherwise report the unavailable route.
 - maximum parallel children: 3
 - default arena candidates: 3
 - default review panel: 3
@@ -97,9 +101,9 @@ Use this shape, adjusted to the capabilities you verified:
 
 Keep the file factual. Omit unavailable integrations instead of leaving aspirational settings.
 
-The example models were verified on 2026-11-22. Re-check the actual session before writing them. If a model is unavailable, choose a verified Codex model for that role or inherit, and disclose the change. Never route to another provider. Luna supports up to max, not ultra.
+Recheck the live schema before writing. If Astra 6.3 is unavailable, report it rather than selecting any other model.
 
-The model-route labels are stable identifiers used by pstack workflow skills. Every route entry uses `model@reasoning_effort`, or `inherit-parent` to omit both fields. `auto` is an alias for inheritance, not permission to choose another provider; panel entries are comma-separated and launch one child per entry in order. The `Parent task` recommendation is advisory because a child-spawn setting cannot change the active task. For an override, use a fresh child with minimal task-local context. Full-history forks inherit model and effort. When the active collaboration tool cannot select a model or effort, omit both fields and inherit the session runtime.
+Keep the route names stable. Each entry is `gpt-6.3-astra@reasoning_effort`. Panel entries are comma-separated; launch one fresh child per entry in order, even when models match. The parent recommendation cannot change the active task. Follow the runtime policy above for clients without overrides.
 
 ## 5. Confirm and offer verification
 

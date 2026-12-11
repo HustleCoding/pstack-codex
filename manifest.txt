@@ -16,6 +16,7 @@ ketchup-video
 maintain-formal-verification-skill
 maintain-verification-skill
 no-comments
+no-prose
 poteto-help
 poteto-mode
 principle-attack-the-premise
@@ -43,6 +44,7 @@ principle-subtract-before-you-add
 principle-test-behavior-not-implementation
 principle-type-system-discipline
 recall
+reframe
 reflect
 setup-pstack
 sharpen

@@ -5,12 +5,12 @@ This repository ports [pstack](https://github.com/cursor/plugins/tree/main/pstac
 The engineering principles and playbooks remain pstack's. The runtime integration is native Codex:
 
 - Codex collaboration agents instead of Cursor `Task` and `poteto-agent`
-- verified Codex model and reasoning routes when the collaboration tool exposes them, with session-runtime inheritance as the fallback
+- GPT-6.3 Astra only, with reasoning effort selected by role
 - Codex memory and task history instead of Cursor transcript paths
 - Codex browser, computer-use, GitHub, and automation tools
 - `.codex/skills` for global and project-local skills
 
-The port tracks upstream **0.15.46** at [`0b46ec3`](https://github.com/cursor/plugins/commit/0b46ec399d55f2829e88822998f53b84944837d3) and includes **57 skills**. This update adds formal verification, Statechart, and Ketchup video, and fixes PR stack discovery for forks. See [the port record](docs/upstream-port.md) for Codex adaptations.
+The port tracks upstream **0.15.51** ([latest pstack change](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb)) and includes **59 skills**. This update adds `reframe`, `no-prose`, Lean 4 proof charts, and stronger controls for blinded evaluations. See [the port record](docs/upstream-port.md) for Codex adaptations.
 
 ## Install
 
@@ -32,23 +32,25 @@ Ask Codex:
 Use setup-pstack and configure pstack with your recommended Codex settings.
 ```
 
-The setup skill writes `~/.codex/pstack/config.md`. When the active collaboration tool exposes model and reasoning-effort selection, the configuration routes verified Codex models by role; otherwise agents inherit the session runtime. It also controls fan-out, isolation, memory, verification, and publication policy.
+The setup skill writes [these routes](config.example.md) to `~/.codex/pstack/config.md`. All roles use **`gpt-6.3-astra`**. The balanced profile varies only reasoning effort:
 
-The recommended balanced setup uses only models available in Codex:
-
-| Role | Model and reasoning |
+| Role | Reasoning effort |
 |---|---|
-| Parent, complex implementation, and synthesis | `gpt-6.2-sol@high` |
-| Routine implementation | `gpt-6.2-sol@medium` |
-| Focused exploration and swarm workers | `gpt-6-luna@high` |
-| Hardest design work and demanding review | `gpt-6.2-astra@high` |
-| Review panels | Luna High, Sol High, Astra High |
+| Tooling review | `low` |
+| Routine work, exploration, swarm workers | `medium` |
+| Bug fixes, hillclimbing, explanations, investigation synthesis | `high` |
+| Parent, complex implementation, performance work | `xhigh` |
+| Hardest tasks | `max` |
+| Arena candidates | `medium`, `high`, `xhigh` |
+| Architecture and review panels | `high`, `xhigh`, `max` |
 
-These choices balance the efficient Luna with Sol for sustained work and Astra for the hardest judgment. They follow [official Codex model guidance](https://learn.chatgpt.com/docs/models) and were verified against this session's model schema on November 22, 2026. Re-check availability when configuring another account or client. Luna supports up to Max, not Ultra. See [config.example.md](config.example.md) for all routes.
+Choose Astra 6.3 for the parent in Codex. Routes cannot change a running chat. Each panel seat gets a fresh context and a separate effort setting, not a different model. If the client cannot set overrides, pstack may inherit only from a confirmed Astra 6.3 parent and reports the actual effort. Otherwise the route is unavailable. The live slot limit and configured maximum bound parallelism.
 
-Choose the parent in Codex's model picker. Routes control compatible child spawns and cannot change the active parent. A model override uses a fresh child with task-local context; full-history forks inherit. With no compatible override, children inherit the session runtime. Fan-out is capped by the live slot limit and configured maximum, with three children as the example cap.
+The installer preserves existing settings. To migrate a previous profile, run `setup-pstack` and check the active installation with:
 
-After upgrading an existing installation, rerun `setup-pstack` to review model changes and retire `how critics` and `cross-judge`. Installation preserves your existing configuration.
+```bash
+./scripts/audit.py --skills-root "$HOME/.codex/skills" --config "$HOME/.codex/pstack/config.md"
+```
 
 ## Use
 
@@ -71,7 +73,7 @@ The watcher installs its pinned dependencies on first use and reads GitHub state
 
 Read the [Codex usage guide](docs/usage.md) for prompting, verification, longer runs, and repeated mistakes. Ask `Use poteto-help` for one prompt tailored to your task. Help answers the question without starting that workflow.
 
-Budget profiles are explicit targets: balanced keeps the configured role efforts, unlimited targets max, large targets xhigh, medium targets high, and small targets medium. Setup preserves model choices and uses the highest supported effort at or below the target. Inherited aliases stay inherited. Updating the skills preserves your existing global model configuration; rerun setup only when you want to change it.
+Balanced keeps the configured role efforts. Explicit child budgets override them: unlimited targets max, large xhigh, medium high, and small medium. Setup checks the live schema and never switches models.
 
 ## Check upstream
 
@@ -94,7 +96,7 @@ After porting an upstream update, replace `UPSTREAM_COMMIT` with the reviewed up
 python3 -m unittest discover -s tests -v
 ```
 
-The audit checks skill discovery, frontmatter, references, runtime dependencies, and model routes. Tests exercise unsupported models and efforts, inherited panel seats, incomplete plans, and installation with backup and config preservation. GitHub Actions also runs the bundled PR watcher tests and strict typecheck.
+The audit checks skill discovery, frontmatter, references, runtime dependencies, and model routes. Tests exercise unsupported models and efforts, panel efforts and rejection of implicit model selection, incomplete plans, and installation with backup and config preservation. GitHub Actions also runs the bundled PR watcher tests and strict typecheck.
 
 The Multi-phase plan playbook includes a complete checklist template. Check a filled plan with:
 
