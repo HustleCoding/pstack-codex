@@ -38,6 +38,39 @@ For performance claims, run `benchmark-checklist`. It checks the limiting resour
 
 Use `statechart` for a checked TLA+ behavior diagram or a Lean 4 proof tree. It shows the path to broken rules or the proof steps that rely on gaps, native code, or custom axioms.
 
+## Get an independent check
+
+For high-impact changes, `poteto-mode` assigns two fresh agents to the same final version. A reviewer challenges the diff. A verifier exercises the behavior. For example, changing free shipping to start at €60 needs a real check at €59, €60, and €61. A typo in the shipping description does not need this pair. If either check is missing, the lead reports what remains unverified.
+
+For a new or substantially revised guide, `technical-writing` gives a separate reader the final text and the prerequisites a user would have. The reader tries the steps without the writer's help and reports the first blocker. The [assignments](../skills/poteto-mode/references/independent-checks.md) use your existing review and swarm routes.
+
+## Audit a completed turn
+
+Ask Codex, for example, `Audit the previous turn. Did a separate reviewer and verifier actually run? Show the model and effort for each.`
+
+To check manually, use Python 3.9 or later on the machine that ran Codex. You need the local Codex thread ID, not a turn ID or PR number. In a Codex shell for that thread, use `thread="$CODEX_THREAD_ID"`. In another terminal, set `thread` to the copied thread UUID.
+
+```bash
+audit="${CODEX_HOME:-$HOME/.codex}/skills/poteto-mode/scripts/audit_run.py"
+python3 "$audit" "$thread"
+```
+
+For a multi-turn thread, the audit returns `INCONCLUSIVE` with recent turn IDs in chronological order. Choose the turn you want and set `turn` to that UUID. Use `turn=last` only if you mean the latest turn, including any turn still running. Run the command that fits the request:
+
+```bash
+python3 "$audit" "$thread" --turn "$turn" --require reviewer verifier
+python3 "$audit" "$thread" --turn "$turn" --require reader
+python3 "$audit" "$thread" --turn "$turn" --solo
+```
+
+Omit `--require` and `--solo` to list recorded direct workers. The audit reads the local Codex index and session records. It compares named assignments with the installed `pstack/config.md`. Use `--config PATH` for a saved copy of the routes used at the time. A generic worker appears without a role and cannot satisfy `--require`. Prior turns cannot supply missing roles.
+
+One reviewer uses the first configured review seat. To check a three-seat panel, use `--require reviewer reviewer reviewer`. The audit checks each numbered seat against its own effort, even when two seats share one effort.
+
+If you explicitly changed the budget for that turn, add `--budget small`, `--budget medium`, `--budget large`, or `--budget unlimited`. This changes the expected child efforts for this audit only. Otherwise the audit uses your saved routes.
+
+The JSON result describes routing only. `PASS` (exit 0) does not mean the agents approved the change. Inspect their results separately. `FAIL` (1) means conflicting evidence or a missing required role. `INCONCLUSIVE` (2) means the turn is ambiguous, unfinished, or lacks readable evidence. Keep thread IDs local.
+
 ## Give longer runs clear scope
 
 Before leaving a task unattended, observe a successful run, give the agent the verification tools it needs, and make each stage produce evidence. State a checkable done condition, allowed actions, review gates, and what to do if blocked. Request a decision log for later review.

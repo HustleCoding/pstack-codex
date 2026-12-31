@@ -45,6 +45,7 @@ Read [references/prompting.md](references/prompting.md) before helping word a ta
 | Compare complete candidates and graft the best parts | arena |
 | Cover independent slices or race workers | swarm |
 | Challenge a diff with independent reviewers | interrogate |
+| Verify a risky change or audit which agents ran | [poteto-mode independent checks](../poteto-mode/references/independent-checks.md) |
 | Fix test-first when explicitly requested | tdd |
 | Apply schema-first TypeScript rules | typescript-best-practices |
 | Review comments and expose workaround code | no-comments |

@@ -4,3 +4,6 @@ https://github.com/cursor/plugins/tree/main/pstack
 The original pstack source is licensed under the MIT License. The Codex port
 keeps the original license and attribution.
 
+Independent checks and the Codex routing audit adapt ideas from Xan-WH1Te's
+MIT-licensed pstack proposal: https://github.com/cursor/plugins/pull/1563
+

@@ -1,5 +1,13 @@
 # Upstream port record
 
+## December 31, 2026: independent checks for Codex
+
+Adapted three ideas from Xan-WH1Te's [proposed Codex adapter](https://github.com/cursor/plugins/pull/1563) at [bd85e43](https://github.com/Xan-WH1Te/pstack/tree/bd85e43b5b5c354f6ddaa4b0a30d5fef7882e294/pstack/codex). This is not an upstream release. The recorded upstream commit stays at 0.15.51.
+
+- Pair independent review with a separate live check for high-impact changes. Give new operating instructions to a fresh reader.
+- Audit one selected Codex turn using direct child activity and usage records, including in multi-turn chats. The audit checks routing, not acceptance.
+- Keep the existing Astra budget, routes, installer, and skill catalog. Task names identify assignments without adding fixed agent profiles.
+
 ## December 11, 2026: upstream 0.15.51
 
 Reviewed [five pstack commits since 0.15.46](https://github.com/cursor/plugins/compare/0b46ec399d55f2829e88822998f53b84944837d3...69cc6836c79e0fe9ec02748f638d76b2caf0f554). The pstack tree at the reviewed repository head matches `aa9d1df`.

@@ -32,6 +32,8 @@ Spawn independent workers before waiting, in bounded waves when the worker count
 
 If a worker drops out, proceed with the completed set and name the gap. Do not quietly substitute a different scope.
 
+When checking a high-impact change, assign separate [reviewer and verifier](../poteto-mode/references/independent-checks.md) lanes. A missing lane leaves acceptance incomplete. This does not turn an exploration or planning swarm into an acceptance check.
+
 ## Phase C: Aggregate
 
 Read every result. Reject receipts that omit the SHAs or measurement method the brief named. Respawn that worker once; a second miss becomes an explicit gap, never a pass. For coverage, every required slice needs a result. For a race, apply the declared selection rule. Do not paste raw worker dumps.

@@ -1,11 +1,13 @@
 ---
 name: poteto-mode
-description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, or requests to work in this style.
+description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, this style of work, or auditing which pstack agents, models, and efforts ran in a completed Codex turn.
 ---
 
 # Poteto mode
 
 Bundled skills live at `../<name>/SKILL.md` from this file. Put this file's resolved absolute path in delegate prompts so children can find the leaves.
+
+For a routing audit alone, [audit the requested turn](references/independent-checks.md#audit-a-completed-turn) and return the evidence. Do not start a new review or run the task again.
 
 ## Non-negotiables
 
@@ -18,6 +20,7 @@ Remaining triggers:
 - Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
 - Code crossing a function boundary → the **architect** skill, parallel design exploration before implementing.
 - Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting.
+- High-impact changes or acceptance decisions, even one-line fixes → [independent checks](references/independent-checks.md). The lead needs a fresh reviewer and a separate verifier on the final version. Apply this across playbooks, including local work before any PR.
 - Contested design → the **interrogate** skill (independent adversarial review) before shipping.
 - Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
 - Any prose surface → the **unslop** skill. Your reply is a prose surface. Write it per **Writing the reply**. Agent-facing prose also follows the installed **skill-creator** skill.

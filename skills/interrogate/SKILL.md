@@ -27,6 +27,8 @@ Before spawning reviewers, state the intent in one clear paragraph from the user
 
 Launch one Codex collaboration reviewer per entry in model route `interrogate reviewers`, bounded by available slots. Keep all seats even though the model is the same. Each receives the same prompt, evidence, and rubric and is told the task is read-only. Do not invent a read-only spawn parameter.
 
+Use fresh contexts and name the tasks `pstack_reviewer_1`, `pstack_reviewer_2`, and so on for the [routing audit](../poteto-mode/references/independent-checks.md#audit-a-completed-turn). When the panel supplies the review for a high-impact change, give it the original requirements without the author's rationale. A panel cannot replace the separate live check.
+
 Read `references/reviewer-prompt.md` and fill in the same template for every reviewer with the stated intent, the diff or file contents, the rubric from `references/rubric.md`, and the code-quality lens from `references/code-quality-review.md`.
 
 ## Step 4, Synthesize
