@@ -91,12 +91,14 @@ def read_log(home, path, thread, parent=None, *, exclude_root=None):
             if index < start:
                 continue
             # A reused worker can record a new turn even if the lead lost its activity event.
-            if exclude_root and exclude_root not in line:
+            if exclude_root and exclude_root not in line and '"task_started"' not in line:
                 continue
             row = json.loads(line)
             kind, data = row["type"], row["payload"]
             event = data.get("type")
             if exclude_root:
+                if kind == "event_msg" and event == "task_started":
+                    need(data.get("root_turn_id"), "cannot attribute prior worker activity")
                 if kind in ("event_msg", "turn_context", "token_usage_record"):
                     check(data.get("root_turn_id") != exclude_root, "missing lead activity for child turn")
                 continue
@@ -265,14 +267,14 @@ def audit(args, report):
         check(child in paths and child != parent and str(UUID(child)) == child and known[child] == 1,
               "invalid child edge or duplicate start")
         children.extend(inspect_child(home, paths[child], child, parent, root, events, responses))
+    earlier = set()
     for turn in turns.values():
         if turn is root:
             break
-        for item in turn.activity:
-            child = item["agent_thread_id"]
-            if item["kind"] == "started" and child not in grouped:
-                need(paths.get(child), "cannot rule out reuse of an unindexed worker")
-                read_log(home, paths[child], child, parent, exclude_root=key)
+        earlier.update(item["agent_thread_id"] for item in turn.activity)
+    for child in sorted(earlier - grouped.keys()):
+        need(paths.get(child), "cannot rule out reuse of an unindexed worker")
+        read_log(home, paths[child], child, parent, exclude_root=key)
     check(not args.solo or not grouped, "expected a solo run")
     check(len({key, *(c["turn"] for c in children)}) == len(children) + 1, "reused child turn")
     check_routes(children, routes, args.require)

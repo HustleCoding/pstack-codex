@@ -196,6 +196,23 @@ class RunAuditTests(unittest.TestCase):
         self.db.execute("DELETE FROM thread_spawn_edges")
         self.audit(2, "--turn", "last", "--solo")
 
+    def test_completion_without_start_still_identifies_an_earlier_worker(self):
+        child = self.spawn("pstack_reader")
+        self.lead.pop(5)
+        self.db.execute("DELETE FROM thread_spawn_edges")
+        self.start_turn()
+        self.logs[child].extend(turn(child, "medium", self.current))
+        self.audit(2, "--turn", "last", "--solo")
+
+    def test_unattributed_worker_turn_is_not_evidence_of_solo_work(self):
+        child = self.spawn("pstack_reader")
+        self.start_turn()
+        rows = turn(child, "medium", self.current)
+        for row in rows:
+            row["payload"].pop("root_turn_id")
+        self.logs[child].extend(rows)
+        self.audit(2, "--turn", "last", "--solo")
+
     def test_older_turn_with_no_spawn_details_does_not_block_a_new_turn(self):
         self.spawn("pstack_reader")
         self.lead[4]["payload"]["arguments"] = "private-brief"
