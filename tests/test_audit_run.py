@@ -221,14 +221,47 @@ class RunAuditTests(unittest.TestCase):
         self.audit(0, "--turn", "last", "--solo")
         self.audit(2, "--turn", self.first)
 
+    def test_budget_override_is_explicit_and_never_changes_saved_routes(self):
+        baseline = self.config.read_bytes()
+        self.spawn("pstack_reviewer", "medium")
+        self.spawn("pstack_verifier", "medium")
+        self.audit(1, "--require", "reviewer", "verifier")
+        result = self.audit(0, "--budget", "small", "--require", "reviewer", "verifier")
+        self.assertEqual(result["budget"], "small")
+        self.audit(1, "--budget", "large")
+        self.assertEqual(self.config.read_bytes(), baseline)
+
+    def test_missing_spawn_does_not_count_as_generic_evidence(self):
+        self.spawn("pstack_reader")
+        self.lead.pop(4)
+        result = self.audit(2)
+        self.assertEqual(result["children"][0]["effort"], "medium")
+        self.audit(2, "--require", "reader")
+
+    def test_swapping_numbered_reviewers_is_not_a_valid_panel(self):
+        for i, effort in enumerate(("max", "xhigh", "high"), 1):
+            self.spawn(f"pstack_reviewer_{i}", effort)
+        self.audit(1, "--require", "reviewer", "reviewer", "reviewer")
+
     def test_panel_and_individual_review_use_configured_seats(self):
         self.spawn("pstack_reviewer", "max")
         self.audit(1, "--require", "reviewer")
-        self.spawn("pstack_reviewer_2", "high")
+        self.start_turn()
+        self.spawn("pstack_reviewer_3", "max")
+        self.spawn("pstack_reviewer_1", "high")
+        panel = ("--turn", "last", "--require", "reviewer", "reviewer", "reviewer")
+        self.audit(1, *panel)
+        self.spawn("pstack_reviewer_2", "xhigh")
+        self.audit(0, *panel)
+
+    def test_equal_efforts_cannot_hide_a_missing_seat(self):
+        self.spawn("pstack_reviewer_1", "high")
+        self.spawn("pstack_reviewer_1_retry", "high")
         self.spawn("pstack_reviewer_3", "high")
-        self.audit(1, "--require", "reviewer", "reviewer", "reviewer")
-        self.spawn("pstack_reviewer_4", "xhigh")
-        self.audit(0, "--require", "reviewer", "reviewer", "reviewer")
+        panel = ("--budget", "medium", "--require", "reviewer", "reviewer", "reviewer")
+        self.audit(1, *panel)
+        self.spawn("pstack_reviewer_2", "high")
+        self.audit(0, *panel)
 
     def test_inspectable_installed_audit_and_missing_dependency(self):
         proc = subprocess.run([ROOT / "scripts/install.sh"], env=dict(os.environ, CODEX_HOME=str(self.home)),

@@ -25,7 +25,7 @@ Provide only the final guide, the reader's goal, their normal prerequisites, and
 
 ## Evidence and routing
 
-Use [the existing Astra routes](../../setup-pstack/SKILL.md#routing) and respect the configured budget and slot limit. Set the role in `spawn_agent.task_name`, not in the message alone. Append a unique suffix for multiple checks, for example `pstack_reviewer_2`. These are task names, not custom agent types. Start each check with `fork_turns: "none"`, never with a writer's history. Run in parallel when possible or one at a time.
+Use [the existing Astra routes](../../setup-pstack/SKILL.md#routing) and respect the configured budget and slot limit. Set the role in `spawn_agent.task_name`, not in the message alone. Reserve numbers for panel positions in configuration order, starting at `pstack_reviewer_1`. Append a word for a retry, such as `pstack_reviewer_retry` or `pstack_reviewer_2_retry`. These are task names, not custom agent types. Start each check with `fork_turns: "none"`, never with a writer's history. Run in parallel when possible or one at a time.
 
 Inspect the evidence against the final version. Resolve findings within scope. After changes, repeat invalidated checks with fresh agents, including both checks when the risky behavior changed. Have a new reader retry corrected steps without hints. Missing agents, blockers, stale proof, or unavailable environments leave the affected check incomplete. Finish other authorized work, report the gap, and do not claim acceptance or proceed with a release that depends on it. For a plan or explanation alone, describe the checks instead of running the change.
 
@@ -39,3 +39,5 @@ python3 scripts/audit_run.py "$thread" --turn "$turn" --require reader
 ```
 
 Choose the relevant roles. Omit `--require` to inspect the agents that ran. A thread with several turns needs an explicit turn ID, or `--turn last` if its last turn is the one you want. A follow-up question starts a new turn. Never use an older turn as proof for a new one. Audit only the requested thread and its direct workers. Report the observed model and effort, mismatches, and missing evidence. A routing pass says nothing about the verdict or which version was tested.
+
+Use the saved routes unless the user requested a different budget for that turn. For an explicit override, pass `--budget small`, `medium`, `large`, or `unlimited`. Never choose a budget from observed worker efforts.

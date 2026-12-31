@@ -19,6 +19,7 @@ from pstack_routes import MODEL, MODEL_ROUTE_VALUE, model_routes
 
 ROLES = {"reviewer": "interrogate reviewers", "verifier": "swarm workers", "reader": "swarm workers"}
 ROLE_NAME = re.compile(r"pstack_(" + "|".join(ROLES) + r")(?:_[a-z0-9][a-z0-9_]*)?")
+BUDGET_EFFORT = {"small": "medium", "medium": "high", "large": "xhigh", "unlimited": "max"}
 
 
 class Inconclusive(Exception):
@@ -172,7 +173,7 @@ def inspect_child(home, path, child, lead, root, events, responses):
     check([item["id"] for item in completed] == ["subagent-completed-" + t.id for t in selected],
           "child turns differ from completion evidence")
 
-    role = route = None
+    role = route = seat = None
     first = selected[0]
     fresh = fresh and first is next(iter(turns.values())) and bool(starts)
     if starts:
@@ -182,6 +183,9 @@ def inspect_child(home, path, child, lead, root, events, responses):
         if marker:
             role = marker[1]
             route = ROLES[role]
+            if role == "reviewer":
+                numbered = re.match(r"pstack_reviewer_([0-9]+)(?:_|$)", name)
+                seat = int(numbered[1]) if numbered else 1
             check(all(p in (None, "/root/" + name) for p in (agent_path, start.get("agent_path"))),
                   "role name differs from child path")
             check(fresh and fork == "none", "independent role did not start fresh")
@@ -203,7 +207,7 @@ def inspect_child(home, path, child, lead, root, events, responses):
                 summary["warning"] = "start metadata differs from child turn"
                 if MODEL_ROUTE_VALUE.fullmatch(f"{advertised[0]}@{advertised[1]}"):
                     summary["start_effort"] = advertised[1]
-        result.append(dict(summary, role=role, route=route, fresh=fresh and turn is first))
+        result.append(dict(summary, role=role, route=route, seat=seat, fresh=fresh and turn is first))
     return result
 
 
@@ -213,23 +217,28 @@ def check_routes(children, routes, required):
         role = run["role"]
         if not role:
             continue
-        pair = run["model"], run["effort"]
-        check(pair in routes[run["route"]], f"{role} effort does not match configured route")
+        seats = routes[run["route"]]
+        seat = run["seat"] if role == "reviewer" else 1
+        check(1 <= seat <= len(seats), f"unknown {role} seat")
+        check((run["model"], run["effort"]) == seats[seat - 1],
+              f"{role} effort does not match seat {seat}")
         if run["fresh"]:
-            observed[role, pair] += 1
-    counts = Counter(required)
-    if any(run["role"] == "reviewer" for run in children):
-        counts["reviewer"] = max(1, counts["reviewer"])
-    for role, count in counts.items():
-        seats = routes[ROLES[role]]
-        expected = Counter((role, seats[n % len(seats)]) for n in range(count))
-        check(not (expected - observed), f"missing required {role} or configured seat")
+            observed[role, seat] += 1
+    for role, count in Counter(required).items():
+        if role == "reviewer":
+            check(all(observed[role, n] for n in range(1, count + 1)), "missing required reviewer seat")
+        else:
+            check(observed[role, 1] >= count, f"missing required {role}")
 
 
 def audit(args, report):
     home = Path(os.getenv("CODEX_HOME") or Path.home() / ".codex").resolve()
     routes, errors = model_routes(args.config or home / "pstack/config.md")
     need(not errors, "invalid or missing routing configuration")
+    if args.budget:
+        report["budget"] = args.budget
+        effort = BUDGET_EFFORT[args.budget]
+        routes = {route: [(model, effort) for model, _ in seats] for route, seats in routes.items()}
     parent = str(args.parent)
     # Read-only SQLite can still create WAL sidecars on a closed database.
     uri = (home / "state_5.sqlite").as_uri() + "?mode=ro"
@@ -261,12 +270,13 @@ def audit(args, report):
         check(item.get("status") in (None, "completed", "success"), "unsuccessful child activity")
         grouped[item["agent_thread_id"]].append(item)
     launched = [i["id"] for i in root.activity if i["kind"] == "started"]
-    check(len(set(launched)) == len(launched) and root.spawns.keys() <= set(launched), "unmatched spawn")
+    check(len(set(launched)) == len(launched), "duplicate spawn activity")
     children = report["children"] = []
     for child, events in grouped.items():
         check(child in paths and child != parent and str(UUID(child)) == child and known[child] == 1,
               "invalid child edge or duplicate start")
         children.extend(inspect_child(home, paths[child], child, parent, root, events, responses))
+    need(root.spawns.keys() == set(launched), "missing spawn call or start activity")
     earlier = set()
     for turn in turns.values():
         if turn is root:
@@ -285,6 +295,7 @@ def main():
     parser.add_argument("parent", type=UUID)
     parser.add_argument("--turn", metavar="UUID|last", help="required when the thread has several turns")
     parser.add_argument("--config", type=Path, help="override $CODEX_HOME/pstack/config.md")
+    parser.add_argument("--budget", choices=BUDGET_EFFORT, help="explicit child budget requested for this turn")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--require", nargs="+", choices=sorted(ROLES), default=[], action="extend")
     mode.add_argument("--solo", action="store_true")

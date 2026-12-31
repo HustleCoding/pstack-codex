@@ -65,7 +65,9 @@ python3 "$audit" "$thread" --turn "$turn" --solo
 
 Omit `--require` and `--solo` to list recorded direct workers. The audit reads the local Codex index and session records. It compares named assignments with the installed `pstack/config.md`. Use `--config PATH` for a saved copy of the routes used at the time. A generic worker appears without a role and cannot satisfy `--require`. Prior turns cannot supply missing roles.
 
-One reviewer uses the first configured review seat. To check a three-seat panel, use `--require reviewer reviewer reviewer`. The audit checks the configured efforts, even when two seats share one effort.
+One reviewer uses the first configured review seat. To check a three-seat panel, use `--require reviewer reviewer reviewer`. The audit checks each numbered seat against its own effort, even when two seats share one effort.
+
+If you explicitly changed the budget for that turn, add `--budget small`, `--budget medium`, `--budget large`, or `--budget unlimited`. This changes the expected child efforts for this audit only. Otherwise the audit uses your saved routes.
 
 The JSON result describes routing only. `PASS` (exit 0) does not mean the agents approved the change. Inspect their results separately. `FAIL` (1) means conflicting evidence or a missing required role. `INCONCLUSIVE` (2) means the turn is ambiguous, unfinished, or lacks readable evidence. Keep thread IDs local.
 
