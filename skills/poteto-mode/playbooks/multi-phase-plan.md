@@ -62,7 +62,7 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 
 ### Verdict and merge, for every PR
 
-- [ ] Run a full swarm once at the code-ready head, and again for new behavior, a redesign, or a large new diff. A minor fix, rebase, or conflict resolution gets one independent verifier at the new head. Run each full swarm per `skills/swarm/SKILL.md`. One gates lane. The live lanes from the PR's **Verify, live** block. The perf lane from its **Verify, perf** block. Two or more audit lanes, each with its own focus, that read the diff and the receipts and distrust the PR body. The root audits the receipts in the merge-ready report before the verdict.
+- [ ] Run a full swarm once at the code-ready head, and again for new behavior, a redesign, or a large new diff. For a low-risk minor fix, rebase, or conflict resolution, use one independent verifier at the new head. For high-impact changes, assign a separate reviewer and verifier per [independent checks](../references/independent-checks.md). Run each full swarm per `skills/swarm/SKILL.md`. One gates lane. The live lanes from the PR's **Verify, live** block. The perf lane from its **Verify, perf** block. Two or more audit lanes, each with its own focus, that read the diff and the receipts and distrust the PR body. The root audits the receipts in the merge-ready report before the verdict.
 - [ ] Clean only when every lane is `PASS`. Findings go back to the owner, including a defect that a lane filed as a note. A new head gets a fresh verdict, except for results that stay valid under the patch-id rule in `playbooks/shipping.md`.
 - [ ] <The merge or append rule from the execution playbook, with the patch-id rule from `playbooks/shipping.md`.>
 

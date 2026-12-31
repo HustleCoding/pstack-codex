@@ -62,6 +62,8 @@ Use poteto-mode. Diagnose this bug, prove the root cause, fix it, and verify on 
 
 You can also invoke focused skills such as `how`, `why`, `architect`, `arena`, `swarm`, `interrogate`, `blast-radius`, `tdd`, and `teach`. Use `ketchup` to catch up on a long chat, `in-your-own-words` to check the agent understands the goal, and `sharpen` to rewrite a prompt before sending it.
 
+For changes that affect billing, permissions, or other high-impact behavior, `poteto-mode` asks one agent to challenge the diff and another to exercise the final version. For a new or substantially revised guide, `technical-writing` asks a fresh reader to follow the steps. Both use the existing Astra routes. [Audit a completed turn](docs/usage.md#audit-a-completed-turn) to check which agents actually ran.
+
 PR monitoring uses the bundled `poteto-mode` watcher. It requires Bun and an authenticated GitHub CLI:
 
 ```bash
